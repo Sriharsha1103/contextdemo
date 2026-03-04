@@ -1,8 +1,11 @@
-import { AppBar, Box, Toolbar } from "@mui/material";
-import React from "react";
-import { Link } from "react-router";
+import { AppBar, Box, Toolbar, Typography } from "@mui/material";
+import React, { useContext } from "react";
+import { Link, useNavigate } from "react-router";
+import UserContext from "../context/UserContext";
 
 const Navbar = () => {
+  const {setRole} = useContext(UserContext)
+  const navigate = useNavigate()
   return (
     <AppBar position="static">
       <Toolbar
@@ -26,9 +29,18 @@ const Navbar = () => {
           <Link to="/profile" style={{ color: "#fff", textDecoration: "none" }}>
             Profile
           </Link>
-          <Link to="/login" style={{ color: "#fff", textDecoration: "none" }}>
+          <Typography sx={{ color: "#fff", textDecoration: "none",
+            ':hover': {
+              cursor: 'pointer',
+              textDecoration: 'underline',
+            },
+           }} onClick={() => {            
+              setRole('')
+              localStorage.removeItem('user')
+              navigate('/login')
+           }}>
             Logout
-          </Link>
+          </Typography>
         </Box>
       </Toolbar>
     </AppBar>
