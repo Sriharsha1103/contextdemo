@@ -1,9 +1,10 @@
 import React, { useContext } from 'react'
 import UserContext from '../context/UserContext'
+import Users from './Users'
 
 const Dashboard = () => {
-  const userContext = useContext(UserContext)
-  const {role} = userContext
+  const {role} = useContext(UserContext)
+  // const {role} = userContext
   // const username = JSON.parse(localStorage.getItem('user'))
   return (
     <div>
@@ -11,6 +12,7 @@ const Dashboard = () => {
         {/* {role && <>
             {role}
         </>} */}
+        <Users />
     </div>
   )
 }

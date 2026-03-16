@@ -4,6 +4,7 @@ import AppLayout from './layouts/AppLayout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
+import Error from './pages/Error';
 import { UserContextProvider } from './context/UserContext';
 
 function App() {
@@ -17,6 +18,7 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="*" element={<Error />} />
             </Route>
           </Routes>
         </BrowserRouter>
