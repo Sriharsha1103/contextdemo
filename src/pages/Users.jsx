@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 
 const Users = () => {
     const [users, setUsers] = useState([])
+    const [temp, setTemp] = useState(false)
     const URL = "http://localhost:5001/api/user"
 
     useEffect(() => {
@@ -15,6 +16,9 @@ const Users = () => {
             }
         }
         getUsers()
+        return ()=>{
+
+        }
     }, [])
 
   return (

@@ -13,26 +13,38 @@ import {
   Typography,
 } from '@mui/material'
 import axios from 'axios'
-import React, { useState } from 'react'
+import React, { useCallback, useReducer } from 'react'
 import { useNavigate } from 'react-router'
 
 const URL = 'http://localhost:5001/api/user'
 
+const initialState = {
+  username: '',
+  password: '',
+  email: '',
+  mobileNumber: '',
+  gender: '',
+  role: 'student',
+}
+
+const reducer = (state, action) => {
+  return { ...state, [action.field]: action.payload }
+}
+
 const Signup = () => {
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [email, setEmail] = useState('')
-  const [mobileNumber, setMobileNumber] = useState('')
-  const [gender, setGender] = useState('')
-  const [role, setRole] = useState('student')
+  const [state, dispatch] = useReducer(reducer, initialState)
   const navigate = useNavigate()
 
-  const handleClick = (e) => {
+  const handleChange = useCallback((field) => (e) => {
+    dispatch({ field, payload: e.target.value })
+  }, [])
+
+  const handleClick = useCallback((e) => {
     e.preventDefault()
-    axios.post(URL, { username, password, email, mobileNumber, gender, role })
+    axios.post(URL, state)
       .then(() => navigate('/login'))
       .catch((err) => console.log('Error', err))
-  }
+  }, [state, navigate])
 
   return (
     <Box
@@ -53,39 +65,39 @@ const Signup = () => {
         label='Username'
         variant='outlined'
         sx={{ width: '300px' }}
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
+        value={state.username}
+        onChange={handleChange('username')}
       />
       <TextField
         label='Password'
         variant='outlined'
         type='password'
         sx={{ width: '300px' }}
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        value={state.password}
+        onChange={handleChange('password')}
       />
       <TextField
         label='Email'
         variant='outlined'
         type='email'
         sx={{ width: '300px' }}
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        value={state.email}
+        onChange={handleChange('email')}
       />
       <TextField
         label='Mobile Number'
         variant='outlined'
         sx={{ width: '300px' }}
-        value={mobileNumber}
-        onChange={(e) => setMobileNumber(e.target.value)}
+        value={state.mobileNumber}
+        onChange={handleChange('mobileNumber')}
       />
 
       <FormControl sx={{ width: '300px' }}>
         <FormLabel>Gender</FormLabel>
         <RadioGroup
           row
-          value={gender}
-          onChange={(e) => setGender(e.target.value)}
+          value={state.gender}
+          onChange={handleChange('gender')}
         >
           <FormControlLabel value='male' control={<Radio />} label='Male' />
           <FormControlLabel value='female' control={<Radio />} label='Female' />
@@ -95,7 +107,7 @@ const Signup = () => {
 
       <FormControl sx={{ width: '300px' }}>
         <InputLabel>Role</InputLabel>
-        <Select value={role} label='Role' onChange={(e) => setRole(e.target.value)}>
+        <Select value={state.role} label='Role' onChange={handleChange('role')}>
           <MenuItem value='student'>Student</MenuItem>
           <MenuItem value='admin'>Admin</MenuItem>
         </Select>
