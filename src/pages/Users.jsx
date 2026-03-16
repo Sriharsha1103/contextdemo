@@ -2,31 +2,21 @@ import axios from 'axios'
 import React, { useEffect, useState } from 'react'
 
 const Users = () => {
-    const [users,setUsers] = useState([])
-
-
+    const [users, setUsers] = useState([])
     const URL = "http://localhost:5001/api/user"
 
-    const getUsers = async() =>{
-        try{
-            axios.get(URL).then((res)=>{
-                console.log(res.data.data)
+    useEffect(() => {
+        const getUsers = async () => {
+            try {
+                const res = await axios.get(URL)
                 setUsers(res.data.data)
-            }).catch((err)=>{
+            } catch (err) {
                 console.log(err)
-            })
+            }
         }
-        catch(err){
-            console.log(err)
-    }
-    }
-// getUsers()
-useEffect(()=>{
-    getUsers()
-},[])
+        getUsers()
+    }, [])
 
-
-    
   return (
     <>
         <h1>Users</h1>

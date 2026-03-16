@@ -4,8 +4,9 @@ import { Link, useNavigate } from "react-router";
 import UserContext from "../context/UserContext";
 
 const Navbar = () => {
-  const {role, setRole} = useContext(UserContext)
-  const navigate = useNavigate()
+  const { role, setRole } = useContext(UserContext);
+  const navigate = useNavigate();
+
   return (
     <AppBar position="static">
       <Toolbar
@@ -17,24 +18,16 @@ const Navbar = () => {
           padding: "0 16px",
         }}
       >
-        <Box
-          style={{ display: "flex", gap: "16px", justifyContent: "flex-end" }}
-        >
-          {role !== '' && <Link
-            to="/dashboard"
-            style={{ color: "#fff", textDecoration: "none" }}
-          >
+        <Box style={{ display: "flex", gap: "16px", justifyContent: "flex-end" }}>
+          <Link to="/dashboard" style={{ color: "#fff", textDecoration: "none" }}>
             Dashboard
-          </Link>}
-          {(role !=='student' && role !== '') && <Link to="/profile" style={{ color: "#fff", textDecoration: "none" }}>
+          </Link>
+          <Link to="/profile" style={{ color: "#fff", textDecoration: "none" }}>
             Profile
-          </Link>}
+          </Link>
           <Typography sx={{ color: "#fff", textDecoration: "none",
-            ':hover': {
-              cursor: 'pointer',
-              textDecoration: 'underline',
-            },
-           }} onClick={() => {            
+            ':hover': { cursor: 'pointer', textDecoration: 'underline' },
+           }} onClick={() => {
               setRole('')
               localStorage.removeItem('user')
               navigate('/login')

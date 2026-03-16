@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import Error from './pages/Error';
 import { UserContextProvider } from './context/UserContext';
+import Signup from './pages/Signup';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/signup" element={<Signup />} />
               <Route path="*" element={<Error />} />
             </Route>
           </Routes>
