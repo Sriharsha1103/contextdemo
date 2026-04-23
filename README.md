@@ -1,70 +1,207 @@
-# Getting Started with Create React App
+# Context Demo Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## 1. Project Overview
 
-## Available Scripts
+This repository implements a React single-page application for basic user access flows:
 
-In the project directory, you can run:
+- User signup form with role/gender fields
+- User login form
+- Dashboard view with user list retrieval
+- Profile view with a change-password form UI
+- Shared app layout with top navigation and footer
 
-### `npm start`
+The app is frontend-only in this repository. It sends HTTP requests to an external backend at `http://localhost:5001` for authentication and user data.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## 2. Features (with Implementation Details)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Core System Features
 
-### `npm test`
+- **Route-driven SPA shell**
+  - **What it does:** Defines all user-facing routes and renders page content inside a shared layout.
+  - **How it works:** `App` wraps the router in `UserContextProvider`, then mounts nested routes under `AppLayout`. `AppLayout` renders `Navbar`, an `Outlet`, and a fixed footer.
+  - **Key modules:** `src/App.js`, `src/layouts/AppLayout.jsx`, `src/components/Navbar.jsx`
+  - **Execution flow:** Browser path -> `BrowserRouter` route match -> page component rendered in `Outlet`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Session marker using localStorage**
+  - **What it does:** Persists the logged-in username locally and clears it on logout.
+  - **How it works:** On successful login, `Login` stores `res.data.user.username` under `localStorage['user']`. Navbar logout clears `localStorage['user']` and navigates to `/login`.
+  - **Key modules:** `src/pages/Login.jsx`, `src/components/Navbar.jsx`
+  - **Execution flow:** Login success -> `localStorage.setItem` -> user can browse routes; logout click -> `removeItem` -> redirect.
 
-### `npm run build`
+- **In-memory role context**
+  - **What it does:** Provides a global `role` state with setter through React context.
+  - **How it works:** `UserContextProvider` holds `role` in `useState` and exposes `{ role, setRole }`.
+  - **Key modules:** `src/context/UserContext.jsx`
+  - **Execution flow:** Provider mounts at app root -> descendants can read/write role with `useContext(UserContext)`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Evaluation Engine Features
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- **No evaluation engine is implemented in this repository**
+  - **Observed code state:** There are no evaluator modules, rule engines, queues, workers, scoring pipelines, or background processing code paths in this codebase.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### API Features (Frontend-Integrated Calls)
 
-### `npm run eject`
+- **Signup request integration**
+  - **What it does:** Submits user registration data to backend and redirects to login on success.
+  - **How it works:** Signup form state is managed by `useReducer`; clicking Sign Up sends `axios.post('http://localhost:5001/api/user', state)`.
+  - **Key modules:** `src/pages/Signup.jsx`
+  - **Execution flow:** Input changes -> reducer state update -> submit -> POST `/api/user` -> success navigates to `/login`.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- **Login request integration**
+  - **What it does:** Authenticates user credentials and navigates to dashboard.
+  - **How it works:** Login form holds `user/password` in `useReducer`; submit posts `{ username, password }` to `POST /api/login`.
+  - **Key modules:** `src/pages/Login.jsx`
+  - **Execution flow:** Submit -> POST `/api/login` -> on success save username to localStorage -> navigate `/dashboard`.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- **User listing request integration**
+  - **What it does:** Fetches and displays users on dashboard.
+  - **How it works:** `Users` calls `axios.get('http://localhost:5001/api/user')` in `useEffect` on mount and renders `res.data.data` in an HTML table.
+  - **Key modules:** `src/pages/Users.jsx`, `src/pages/Dashboard.jsx`
+  - **Execution flow:** Dashboard render -> `Users` mount -> GET `/api/user` -> table rows rendered from state.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### UI Features
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+- **Signup page form**
+  - **What it does:** Collects username, password, email, mobile number, gender, and role.
+  - **How it works:** Controlled inputs dispatch to reducer field updates; MUI `RadioGroup` and `Select` bind to same reducer state.
+  - **Key modules:** `src/pages/Signup.jsx`
+  - **Execution flow:** User input -> reducer updates -> submit handler posts state payload.
 
-## Learn More
+- **Login page form**
+  - **What it does:** Captures credentials and supports navigation to signup.
+  - **How it works:** Two reducer actions (`SET_USER`, `SET_PASSWORD`) update local state; buttons trigger login and route transition.
+  - **Key modules:** `src/pages/Login.jsx`
+  - **Execution flow:** Type credentials -> click Login -> backend call; click secondary button -> `/signup`.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+- **Dashboard and users table**
+  - **What it does:** Shows greeting and user table.
+  - **How it works:** `Dashboard` consumes role from context and renders `Users`, which maps fetched data into `<tr>` rows.
+  - **Key modules:** `src/pages/Dashboard.jsx`, `src/pages/Users.jsx`
+  - **Execution flow:** Dashboard route -> role string rendered -> users fetched/rendered.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- **Profile + change password form UI**
+  - **What it does:** Displays a change password form with old/new/retype fields.
+  - **How it works:** `ChangePassword` uses reducer state and validates new/retype match before logging action to console.
+  - **Key modules:** `src/pages/Profile.jsx`, `src/components/ChangePassword.jsx`
+  - **Execution flow:** Input changes -> reducer updates -> submit -> client-side match check -> console log path.
 
-### Code Splitting
+- **Fallback error page**
+  - **What it does:** Handles unknown routes.
+  - **How it works:** Catch-all route `path="*"` renders `Error`.
+  - **Key modules:** `src/App.js`, `src/pages/Error.jsx`
+  - **Execution flow:** No route match -> `Error` component returns simple message.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### Infrastructure / DevOps
 
-### Analyzing the Bundle Size
+- **Build and dev tooling**
+  - **What it does:** Provides scripts for development, test, and production build.
+  - **How it works:** Uses Create React App (`react-scripts`) commands in `package.json`.
+  - **Key modules:** `package.json`
+  - **Execution flow:** `npm start` (dev server), `npm test` (Jest via CRA), `npm run build` (production bundle), `npm run eject`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+- **Baseline testing scaffold**
+  - **What it does:** Includes default CRA test setup.
+  - **How it works:** `setupTests.js` enables `@testing-library/jest-dom`; `App.test.js` contains the starter test (currently not aligned with actual UI text).
+  - **Key modules:** `src/setupTests.js`, `src/App.test.js`
+  - **Execution flow:** `npm test` loads jest-dom setup then executes test files.
 
-### Making a Progressive Web App
+- **No Docker/CI/CD/workers in repo**
+  - **Observed code state:** No Dockerfiles, compose files, workflow pipelines, queue infrastructure, or worker processes are present.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## 3. Architecture Overview
 
-### Advanced Configuration
+### Components and Interactions
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+1. **Browser Entry**
+   - `src/index.js` mounts `<App />` via ReactDOM and `StrictMode`.
 
-### Deployment
+2. **App Composition**
+   - `src/App.js` wraps the app in:
+     - `UserContextProvider` (global role state)
+     - `BrowserRouter` + nested routes
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+3. **Shared Layout Layer**
+   - `AppLayout` applies a fixed header and footer and renders current route page in `Outlet`.
+   - `Navbar` provides route links and logout behavior.
 
-### `npm run build` fails to minify
+4. **Page Layer**
+   - `Login`, `Signup`, `Dashboard`, `Profile`, and `Error` are route-level views.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+5. **HTTP Integration Layer (Client Side)**
+   - `axios` calls from page components communicate with backend API endpoints on `localhost:5001`.
+
+## 4. Execution Flow
+
+### Submission -> Processing -> Evaluation -> Result
+
+There is no evaluation pipeline implemented in this repository. The implemented runtime flow is:
+
+1. **Submission (UI input)**
+   - User submits login/signup form in `Login` or `Signup`.
+
+2. **Processing (frontend request dispatch)**
+   - Component serializes reducer state and sends `axios.post` to backend endpoints.
+
+3. **Backend response handling (frontend side)**
+   - On signup success, app navigates to `/login`.
+   - On login success, app stores username in localStorage and navigates to `/dashboard`.
+
+4. **Result rendering**
+   - `Dashboard` loads and `Users` issues `GET /api/user`.
+   - Returned user list is rendered in a table.
+
+5. **Session exit**
+   - Logout in `Navbar` clears localStorage user marker and redirects to login.
+
+## 5. Tech Stack
+
+- **Frontend Framework:** React 19
+- **Routing:** `react-router` (v7 package usage with `BrowserRouter`, `Routes`, `Route`, `Outlet`, `Link`, `useNavigate`)
+- **UI Component Library:** Material UI (`@mui/material`) with Emotion (`@emotion/react`, `@emotion/styled`)
+- **HTTP Client:** Axios
+- **State Management:** React hooks (`useState`, `useReducer`, `useContext`, `useEffect`, `useCallback`)
+- **Build Tooling:** Create React App (`react-scripts`)
+- **Testing:** Jest + React Testing Library (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`)
+- **Performance helper:** `web-vitals` via `reportWebVitals`
+
+## 6. Key Modules / Folder Structure
+
+```text
+contextdemo/
+├── public/                    # CRA static template assets (index.html, manifest)
+├── src/
+│   ├── components/            # Reusable UI pieces (Navbar, ChangePassword)
+│   ├── context/               # Global React context (UserContext)
+│   ├── layouts/               # Shared route layout (AppLayout)
+│   ├── pages/                 # Route-level views (Login, Signup, Dashboard, Profile, Users, Error)
+│   ├── App.js                 # Top-level router and provider composition
+│   └── index.js               # React entry point and app mount
+├── package.json               # Dependencies and npm scripts
+└── README.md
+```
+
+## Running the Project
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Run in development mode:
+
+```bash
+npm start
+```
+
+Build production bundle:
+
+```bash
+npm run build
+```
+
+Run tests:
+
+```bash
+npm test
+```
